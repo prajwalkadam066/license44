@@ -1,0 +1,56 @@
+# .htaccess for cPanel deployment
+# This file ensures proper routing for the Node.js application with Passenger
+
+# Enable Passenger (if not already enabled globally)
+PassengerEnabled on
+
+# Set the Node.js version (adjust to match your cPanel Node.js version)
+# This is typically set in cPanel's Node.js Selector, but can be specified here
+# PassengerNodejs /home/username/nodevenv/appname/18/bin/node
+
+# Set the application root
+PassengerAppRoot /home/username/license-management-system
+
+# Set the startup file
+PassengerStartupFile app.js
+
+# Set Node environment to production
+PassengerAppEnv production
+
+# Set the application type
+PassengerAppType node
+
+# Restart the app when files change (disable in production for performance)
+PassengerRestartDir tmp
+
+# Handle all requests through Passenger
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Don't rewrite files or directories that exist
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    
+    # Route everything through the Node.js app
+    RewriteRule ^ - [L]
+</IfModule>
+
+# Set custom error pages (optional)
+ErrorDocument 404 /index.html
+ErrorDocument 500 "Application Error - Please contact support"
+
+# Security headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+</IfModule>
+
+# Disable directory browsing
+Options -Indexes
+
+# Protect sensitive files
+<FilesMatch "\.(env|json|sql|md)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
